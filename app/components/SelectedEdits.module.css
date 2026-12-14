@@ -75,7 +75,14 @@
 .close { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); background: #100d17; color: #fff; cursor: pointer; z-index: 2; }
 .close:focus-visible, .retry:focus-visible { outline: 2px solid #c084fc; outline-offset: 3px; }
 .blockedNotice { position: absolute; top: 60px; left: 8px; right: 8px; background: #100d17; padding: 8px; font-size: 0.75rem; color: #fff; pointer-events: none; }
-.missingPoster { position: absolute; top: 30%; left: 10%; right: 10%; font-size: 0.85rem; color: #aaa; }
+.missingPoster {
+  position: absolute;
+  inset: 0;
+  padding: 12% 6% 0;
+  font: 400 clamp(1.6rem, 3vw, 2.75rem)/1 var(--font-bebas), sans-serif;
+  color: var(--white);
+  background: radial-gradient(ellipse at 80% 0%, #66309a, transparent 75%), #131020;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; gap: 2.5rem; }

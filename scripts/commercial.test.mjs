@@ -57,3 +57,17 @@ test("unavailable posts keep previous metadata, oEmbed cannot replace curated fi
   assert.equal(entry.cover, "");
   assert.ok(entry.checkedAt);
 });
+
+test("selection preserves localized titles, highlights and editorial order on repeat imports", () => {
+  const entries = merge([], [example, second].join("\n")).all;
+  entries.forEach((e, i) => Object.assign(e, {
+    title: "Peça " + i, titleEn: "Work " + i, featured: i === 1,
+    order: i + 1, role: "capture_editing", permission: "granted", curation: "approved",
+  }));
+  const {all} = merge(entries, second);
+  const selected = selectWorks(all);
+  assert.equal(selected[0].titleEn, "Work 1");
+  assert.equal(selected[0].role, "capture_editing");
+  assert.equal(selected[1].title, "Peça 0");
+  assert.equal(selected.length, 2);
+});

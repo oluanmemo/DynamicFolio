@@ -4256,3 +4256,7 @@ body.dev-mode #topnav .nav-logo span {
   #devProjects .featured-card.visible:hover,
   #devProjects .multi-card.visible:hover { scale: 1; }
 }
+
+@media (max-width: 1480px) {
+  body.editor-mode:has(#commercial-title) #modeSwitch { display: none !important; }
+}

@@ -55,7 +55,7 @@ export default function FreelanceBadge({ variant = "floating" }: FreelanceBadgeP
             const rect = hero.getBoundingClientRect();
             const heroPassed = rect.bottom <= Math.min(120, window.innerHeight * 0.18);
 
-            if (!heroPassed && !isEditingPortfolioRoute) {
+            if (!heroPassed || (isEditingPortfolioRoute && (window.innerWidth <= 1280 || isElementInView(document.getElementById("comercial"))))) {
                 setIsFloatingHidden(true);
                 return;
             }

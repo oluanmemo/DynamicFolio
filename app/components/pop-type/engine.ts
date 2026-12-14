@@ -4,7 +4,6 @@ import {
   FONT_WEIGHT,
   FRAME_MS,
   GROUND,
-  LOOP_MS,
   MARK,
   N,
   POP_CENTRE,
@@ -249,17 +248,22 @@ export class PopType {
   }
 
   start() {
-    if (this.running || !this.ok) return;
+    if (this.running || !this.ok || this.elapsed >= STILL_MS) return;
     this.running = true;
     this.t0 = performance.now();
     const tick = (now: number) => {
       if (!this.running) return;
       const total = this.elapsed + (now - this.t0);
+      if (total >= STILL_MS) {
+        this.stop();
+        this.elapsed = STILL_MS;
+        this.renderStill();
+        return;
+      }
       const frame = Math.floor(total / FRAME_MS);
       if (frame !== this.lastFrame) {
         this.lastFrame = frame;
-        const run = Math.floor(total / LOOP_MS);
-        this.render(total - run * LOOP_MS, run);
+        this.render(total);
       }
       this.raf = requestAnimationFrame(tick);
     };

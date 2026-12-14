@@ -4,6 +4,7 @@ export type Work = {
   url: string;
   author: string;
   title: string;
+  titleEn?: string;
   cover: string;
   brand: string;
   role: "capture" | "capture_editing" | "editing" | "full" | "";
@@ -55,7 +56,7 @@ export function validate(entries: Entry[]) {
       !["", "capture", "capture_editing", "editing", "full"].includes(e.role) ||
       typeof e.featured !== "boolean" ||
       !(e.order === null || Number.isFinite(e.order)) ||
-      ![e.title, e.brand, e.cover, e.thumbnail, e.checkedAt, e.importedAt].every(
+      ![e.title, e.titleEn ?? "", e.brand, e.cover, e.thumbnail, e.checkedAt, e.importedAt].every(
         (v) => typeof v === "string",
       ) ||
       (e.cover && !/^\/commercial\/[\w-]+\.(webp|png|jpe?g|avif)$/i.test(e.cover))
@@ -80,12 +81,13 @@ export function selectWorks(entries: Entry[], preview = false): Work[] {
         (a.order ?? Infinity) - (b.order ?? Infinity) ||
         b.importedAt.localeCompare(a.importedAt),
     )
-    .map(({ provider, id, url, author, title, cover, brand, role, featured, order }) => ({
+    .map(({ provider, id, url, author, title, titleEn, cover, brand, role, featured, order }) => ({
       provider,
       id,
       url,
       author,
       title,
+      ...(titleEn ? { titleEn } : {}),
       cover,
       brand,
       role,

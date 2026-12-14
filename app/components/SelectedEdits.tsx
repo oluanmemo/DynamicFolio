@@ -63,7 +63,7 @@ function Edit({ project, active, onSelect }: {
             {!thumbnailFailed ? (
               <Image src={project.thumbnail} alt="" fill unoptimized={project.provider === "youtube"} loading="lazy" sizes={project.featured ? "(max-width: 900px) 90vw, 550px" : "(max-width: 900px) 320px, 270px"} className={styles.poster} onError={() => setThumbnailFailed(true)} />
             ) : (
-              <span className={styles.missingPoster}>{lang === "pt" ? "Prévia indisponível" : "Preview unavailable"}</span>
+              <span className={styles.missingPoster} aria-hidden="true">{title.split(" — ")[0]}</span>
             )}
             <span className={styles.play} aria-hidden="true"><Play size={22} fill="currentColor" /></span>
             <span className={styles.watchLabel}>{lang === "pt" ? "Assistir" : "Watch"}</span>

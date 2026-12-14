@@ -99,9 +99,10 @@ interface HeroOverrides {
 
 interface HeroProps {
     overrides?: HeroOverrides;
+    hasCommercial?: boolean;
 }
 
-export default function Hero({ overrides }: HeroProps) {
+export default function Hero({ overrides, hasCommercial }: HeroProps) {
     const { mode } = useMode();
     const { lang } = useLanguage();
     const c = content[lang][mode];
@@ -152,6 +153,16 @@ export default function Hero({ overrides }: HeroProps) {
             {mode === "editor" && <ProofBand />}
 
             <div className="hero-actions">
+                {mode === "editor" && (
+                    <div className={styles.shortcuts}>
+                        <a href={hasCommercial ? "#comercial" : "#trabalhos"} onClick={() => trackEvent("commercial_cta_click", { source: "hero", lang })}>
+                            {lang === "pt" ? "Ver trabalhos" : "View work"} <ArrowDown size={16} aria-hidden />
+                        </a>
+                        <a href="#contato" onClick={() => trackEvent("contact_cta_click", { source: "hero", lang, mode })}>
+                            {lang === "pt" ? "Pedir orçamento" : "Get a quote"}
+                        </a>
+                    </div>
+                )}
                 {mode !== "editor" && (
                     <Link
                         href="#contato"

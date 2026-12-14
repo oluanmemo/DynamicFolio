@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { localizePath, stripLocalePrefix } from "../lib/locale";
 import LanguageSwitch from "./LanguageSwitch";
 import styles from "./Navbar.module.css";
 
-export default function Navbar() {
+export default function Navbar({ hasCommercial }: { hasCommercial?: boolean }) {
     const [scrolled, setScrolled] = useState(false);
+    const panel = useRef<HTMLDialogElement>(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const { lang } = useLanguage();
     const pathname = usePathname();
@@ -71,8 +72,10 @@ export default function Navbar() {
 
     useEffect(() => {
         if (menuOpen) {
+            panel.current?.showModal();
             document.body.style.overflow = "hidden";
         } else {
+            panel.current?.close();
             document.body.style.overflow = "";
         }
         return () => { document.body.style.overflow = ""; };
@@ -126,11 +129,18 @@ export default function Navbar() {
                         {labels.riffmaker}
                     </Link>}
                     <LanguageSwitch />
+                    {isEditingRoute && (
+                        <button className={styles.menuButton} aria-label={lang === "en" ? "Open menu" : "Abrir menu"}
+                            aria-expanded={menuOpen} aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
+                            <Menu size={19} aria-hidden />
+                        </button>
+                    )}
                 </div>
             </nav>
 
-            <div
-                className={`mobile-nav-overlay${menuOpen ? " open" : ""}`}
+            <dialog ref={panel} onCancel={closeMenu}
+                aria-label={lang === "en" ? "Menu" : "Menu de navegação"}
+                className={`${styles.panel} mobile-nav-overlay${menuOpen ? " open" : ""}`}
                 aria-hidden={!menuOpen}
                 onClick={closeMenu}
             >
@@ -147,8 +157,9 @@ export default function Navbar() {
                         {isEditingRoute ? (
                             <>
                                 <Link href="#hero" onClick={handleSectionClick("hero")} tabIndex={menuOpen ? 0 : -1}>{lang === "en" ? "HOME" : "INÍCIO"}</Link>
-                                <Link href="#cases" onClick={handleSectionClick("cases")} tabIndex={menuOpen ? 0 : -1}>CASES</Link>
-                                <Link href="#trabalhos" onClick={handleSectionClick("trabalhos")} tabIndex={menuOpen ? 0 : -1}>{lang === "en" ? "WORK" : "TRABALHOS"}</Link>
+                                {hasCommercial && <Link href="#comercial" onClick={handleSectionClick("comercial")}>{lang === "en" ? "COMMERCIAL" : "COMERCIAL"}</Link>}
+                                <Link href="#cases" onClick={handleSectionClick("cases")}>YOUTUBE & CASES</Link>
+                                <Link href="#trabalhos" onClick={handleSectionClick("trabalhos")} tabIndex={menuOpen ? 0 : -1}>{lang === "en" ? "OTHER FORMATS" : "OUTROS FORMATOS"}</Link>
                                 <Link href="#contato" onClick={handleSectionClick("contato")} tabIndex={menuOpen ? 0 : -1}>{lang === "en" ? "CONTACT" : "CONTATO"}</Link>
                             </>
                         ) : (
@@ -161,6 +172,7 @@ export default function Navbar() {
                                 </Link>
                             </>
                         )}
+                        {isEditingRoute && <Link href={localizePath("/dev", lang)} onClick={closeMenu}>{lang === "en" ? "Developer portfolio" : "Portfólio Dev"}</Link>}
                         <Link href="/riffmaker" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1} className="mobile-nav-riff">
                             {labels.riffmaker}
                         </Link>
@@ -170,7 +182,7 @@ export default function Navbar() {
                         <LanguageSwitch />
                     </div>
                 </div>
-            </div>
+            </dialog>
         </>
     );
 }

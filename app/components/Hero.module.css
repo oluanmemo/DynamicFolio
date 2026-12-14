@@ -130,3 +130,29 @@
   min-height: 100vh;
   min-height: 100dvh;
 }
+
+.shortcuts {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 clamp(12px, 1.6vw, 24px);
+  min-height: 46px;
+  color: var(--white);
+  font: 600 clamp(.79rem, 1.1vw, .94rem) var(--font-dm-sans), sans-serif;
+  border: 1px solid #ffffff40;
+  border-radius: 50px;
+  background: #171322;
+}
+.shortcuts a:first-child { background: #8135cf; border-color: #b574ff; }
+.shortcuts a:hover, .shortcuts a:focus-visible { border-color: #d8b4fe; background: #6b28ac; }
+@media (max-width: 600px) {
+  .editingHero :global(.hero-actions) { flex-direction: column; }
+  .editingHero :global(.scroll-indicator) { display: none !important; }
+}

@@ -5,10 +5,13 @@ import Image from "next/image";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Star, X } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import type { Work } from "../lib/commercial";
+import { trackEvent } from "../lib/analytics";
 import base from "./SelectedEdits.module.css";
 import styles from "./CommercialGallery.module.css";
 
-const rows = 2;
+function workTitle(work: Work, pt: boolean) {
+  return (!pt && work.titleEn) || work.title || work.brand || work.author;
+}
 const roles = {
   capture_editing: ["Captação e edição", "Filming and editing"],
   capture: ["Captação", "Camera"],
@@ -29,7 +32,7 @@ function Card({
 }) {
   const { lang } = useLanguage();
   const [failed, setFailed] = useState(false);
-  const title = work.brand || work.title || work.author;
+  const title = workTitle(work, lang === "pt");
   const role = work.role && roles[work.role][lang === "pt" ? 0 : 1];
   return (
     <button
@@ -58,8 +61,11 @@ function Card({
           <Play size={15} fill="currentColor" />
         </span>
         {work.featured && <Star className={styles.star} size={16} fill="currentColor" />}
-        <strong>{title}</strong>
-        <small>{role || (title !== work.author ? work.author : "TikTok")}</small>
+        <strong title={title}>{title}</strong>
+        <small>
+          {work.brand || work.author}
+          {role && <span className={styles.role}> · {role}</span>}
+        </small>
       </span>
     </button>
   );
@@ -68,17 +74,19 @@ function Card({
 function Row({
   items,
   index,
+  rows,
   paused,
   open,
 }: {
   items: Work[];
   index: number;
+  rows: number;
   paused: boolean;
   open: (work: Work) => void;
 }) {
   const { lang } = useLanguage();
   const rail = useRef<HTMLDivElement>(null);
-  const copies = 1 + Math.ceil(7 / items.length);
+  const copies = 2; // One original set and a short extension for the seamless loop.
   const [overflow, setOverflow] = useState(false);
   useEffect(() => {
     const el = rail.current!;
@@ -177,16 +185,92 @@ function Row({
   );
 }
 
-function Viewer({ work, close }: { work: Work; close: () => void }) {
+function Viewer({
+  work,
+  close,
+  change,
+  position,
+  total,
+}: {
+  work: Work;
+  close: () => void;
+  change: (direction: number) => void;
+  position: number;
+  total: number;
+}) {
   const { lang } = useLanguage();
   const pt = lang === "pt";
   const dialog = useRef<HTMLDialogElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [error, setError] = useState(false);
+
   useEffect(() => {
     const modal = dialog.current!;
     const trigger = document.activeElement;
-    const timeout = window.setTimeout(() => setError(true), 20000);
+    document.querySelectorAll<HTMLVideoElement>("main video").forEach((video) => {
+      if (!video.paused) video.pause();
+    });
+    window.dispatchEvent(new Event("commercial-open"));
+    modal.showModal();
+    return () => {
+      modal.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
+  }, []);
+  const title = workTitle(work, pt);
+  return (
+    <dialog
+      ref={dialog}
+      className={styles.viewer}
+      aria-label={title}
+      onCancel={close}
+      onKeyDown={(event) => {
+        if (total > 1 && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+          event.preventDefault();
+          change(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+    >
+      <header>
+        <div aria-live="polite">
+          <strong>{title}</strong>
+          <small>
+            {work.author} · {position}/{total}
+          </small>
+        </div>
+        <button onClick={close} aria-label={pt ? "Fechar" : "Close"}>
+          <X />
+        </button>
+      </header>
+      <Player key={work.id} work={work} pt={pt} title={title} />
+      <footer>
+        {total > 1 && (
+          <button aria-label={pt ? "Vídeo anterior" : "Previous video"} onClick={() => change(-1)}>
+            <ChevronLeft />
+          </button>
+        )}
+        <a href={work.url} target="_blank" rel="noopener noreferrer">
+          {pt ? "Abrir no TikTok" : "Open on TikTok"} <ArrowUpRight size={18} />
+        </a>
+        {total > 1 && (
+          <button aria-label={pt ? "Próximo vídeo" : "Next video"} onClick={() => change(1)}>
+            <ChevronRight />
+          </button>
+        )}
+      </footer>
+    </dialog>
+  );
+}
+
+function Player({ work, pt, title }: { work: Work; pt: boolean; title: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    let played = false;
+    let ready = false;
+    trackEvent("commercial_open", { project: work.id, brand: work.brand });
+    const timeout = window.setTimeout(() => setStatus("error"), 20000);
     function receive(event: MessageEvent) {
       if (
         event.source !== frame.current?.contentWindow ||
@@ -194,60 +278,51 @@ function Viewer({ work, close }: { work: Work; close: () => void }) {
         !event.data?.["x-tiktok-player"]
       )
         return;
-      if (event.data.type === "onPlayerReady") clearTimeout(timeout);
-      if (["onPlayerError", "onError"].includes(event.data.type)) setError(true);
+      if (
+        event.data.type === "onPlayerReady" ||
+        (event.data.type === "onStateChange" && event.data.value === 1)
+      ) {
+        clearTimeout(timeout);
+        setStatus("ready");
+        if (!ready) trackEvent("commercial_player_ready", { project: work.id });
+        ready = true;
+      }
+      if (event.data.type === "onStateChange" && event.data.value === 1 && !played) {
+        played = true;
+        trackEvent("commercial_play", { project: work.id });
+      }
+      if (["onPlayerError", "onError"].includes(event.data.type)) setStatus("error");
     }
     window.addEventListener("message", receive);
-    document.querySelectorAll<HTMLVideoElement>("main video").forEach((video) => {
-      if (!video.paused) video.pause();
-    });
-    window.dispatchEvent(new Event("commercial-open"));
-    modal.showModal();
     return () => {
       clearTimeout(timeout);
       window.removeEventListener("message", receive);
-      modal.close();
-      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
-  }, []);
-  const title = work.title || work.brand || work.author;
+  }, [work.id, work.brand]);
   return (
-    <dialog
-      ref={dialog}
-      className={styles.viewer}
-      aria-label={title}
-      onCancel={close}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
-    >
-      <header>
-        <strong>{work.author}</strong>
-        <button onClick={close} aria-label={pt ? "Fechar" : "Close"}>
-          <X />
-        </button>
-      </header>
-      <div className={styles.screen}>
-        {error ? (
-          <p role="status">
-            {pt
-              ? "Não foi possível carregar o vídeo. Tente abrir a publicação original."
-              : "Video unavailable. Try opening the original post."}
-          </p>
-        ) : (
-          <iframe
-            ref={frame}
-            title={title}
-            allow="autoplay; fullscreen"
-            allowFullScreen
-            src={`https://www.tiktok.com/player/v1/${work.id}?autoplay=1&description=1`}
-          />
-        )}
-      </div>
-      <a href={work.url} target="_blank" rel="noopener noreferrer">
-        {pt ? "Abrir no TikTok" : "Open on TikTok"} <ArrowUpRight size={18} />
-      </a>
-    </dialog>
+    <div className={styles.screen}>
+      {status === "error" ? (
+        <p role="status">
+          {pt
+            ? "Vídeo indisponível aqui. Abra a publicação no TikTok."
+            : "Video unavailable here. Open the original on TikTok."}
+        </p>
+      ) : (
+        <iframe
+          ref={frame}
+          title={title}
+          allow="autoplay; fullscreen"
+          allowFullScreen
+          src={`https://www.tiktok.com/player/v1/${work.id}?autoplay=1&description=1`}
+        />
+      )}
+      {status === "loading" && (
+        <div className={styles.loading} role="status">
+          {work.cover && <Image fill unoptimized alt="" src={work.cover} />}
+          <span>{pt ? "Carregando vídeo…" : "Loading video…"}</span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -258,32 +333,50 @@ export default function CommercialGallery({ works, preview }: { works: Work[]; p
   const [filter, setFilter] = useState("");
   const brands = [...new Set(works.map((w) => w.brand).filter(Boolean))];
   const visible = works.filter((w) => !filter || (filter === "*" ? w.featured : w.brand === filter));
-  const count = Math.min(rows, visible.length);
+  const count = visible.length < 10 ? 1 : 2;
+  const grid = visible.length <= 4;
+  const position = active ? visible.indexOf(active) : -1;
+  const gallery = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        trackEvent("commercial_view", { section: "comercial" });
+        observer.disconnect();
+      }
+    });
+    observer.observe(gallery.current!);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section
-      id="comercial"
-      data-single={visible.length === 1 || undefined}
-      className={base.section}
-      aria-labelledby="commercial-title"
-    >
+    <section id="comercial" ref={gallery} className={base.section} aria-labelledby="commercial-title">
       <div className={base.container}>
-        <header className={base.header} data-editing-reveal>
+        <header className={`${base.header} ${styles.intro}`} data-editing-reveal>
           {preview && <p className={base.pendingLabel}>Prévia local · inclui trabalhos sem confirmação</p>}
+          <div className={styles.kicker}>SHD Tecnologia e Representações</div>
           <h2 id="commercial-title">
             {pt ? "Produção Comercial & Short-form" : "Commercial Production & Short-form"}
           </h2>
           <p>
             {pt
-              ? "Da captação à pós-produção. Uma coleção de produções audiovisuais para marcas, produtos e redes sociais."
-              : "From filming to post-production. A collection of videos for brands, products and social media."}
+              ? "Captação e edição de vídeos de produto para as redes sociais das marcas representadas pela SHD."
+              : "I filmed and edited these social videos for brands represented by SHD."}
           </p>
         </header>
         <div className={styles.tools}>
+          <span role="status" className={styles.stats}>
+            {visible.length}{" "}
+            {pt ? (visible.length === 1 ? "vídeo" : "vídeos") : visible.length === 1 ? "video" : "videos"}
+            {!filter && brands.length > 0 && ` · ${brands.length} ${pt ? "marcas" : "brands"}`}
+          </span>
           {(brands.length > 0 || works.some((w) => w.featured)) && (
             <select
               aria-label={pt ? "Filtrar trabalhos" : "Filter work"}
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                trackEvent("commercial_filter", { filter: e.target.value || "all" });
+              }}
             >
               <option value="">{pt ? "Todos os trabalhos" : "All work"}</option>
               {works.some((w) => w.featured) && (
@@ -294,21 +387,66 @@ export default function CommercialGallery({ works, preview }: { works: Work[]; p
               ))}
             </select>
           )}
-          <button onClick={() => setPaused(!paused)}>
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-            {paused ? (pt ? "Retomar" : "Resume") : pt ? "Pausar" : "Pause"}
-          </button>
+          {works.some((w) => w.featured) && (
+            <button
+              className={styles.highlight}
+              aria-pressed={filter === "*"}
+              onClick={() => {
+                const next = filter === "*" ? "" : "*";
+                setFilter(next);
+                trackEvent("commercial_filter", { filter: next || "all" });
+              }}
+            >
+              <Star size={15} />
+              {pt ? "Destaques" : "Highlights"}
+            </button>
+          )}
+          {!grid && (
+            <button className={styles.pause} onClick={() => setPaused(!paused)}>
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+              {paused ? (pt ? "Retomar" : "Resume") : pt ? "Pausar" : "Pause"}
+            </button>
+          )}
         </div>
-        {Array.from({ length: count }, (_, i) => (
-          <Row
-            key={filter + ":" + i}
-            index={i}
-            items={visible.filter((_, j) => j % count === i)}
-            paused={paused || !!active}
-            open={setActive}
+        {grid ? (
+          <div className={styles.grid}>
+            {visible.map((work, i) => (
+              <Card key={work.id} work={work} number={i + 1} copy={false} open={() => setActive(work)} />
+            ))}
+          </div>
+        ) : (
+          Array.from({ length: count }, (_, i) => (
+            <Row
+              key={filter + ":" + i}
+              index={i}
+              rows={count}
+              items={visible.filter((_, j) => j % count === i)}
+              paused={paused || !!active}
+              open={setActive}
+            />
+          ))
+        )}
+        <div className={styles.pitch}>
+          <strong>{pt ? "Quer um vídeo para o seu produto?" : "Need a video for your product?"}</strong>
+          <a
+            href="#contato"
+            onClick={() => {
+              window.dispatchEvent(new Event("commercial-quote"));
+              trackEvent("contact_cta_click", { source: "commercial" });
+            }}
+          >
+            {pt ? "Pedir orçamento" : "Request a quote"} <ArrowUpRight size={18} />
+          </a>
+        </div>
+        {active && (
+          <Viewer
+            work={active}
+            close={() => setActive(null)}
+            total={visible.length}
+            position={position + 1}
+            change={(step) => setActive(visible[(position + step + visible.length) % visible.length])}
           />
-        ))}
-        {active && <Viewer work={active} close={() => setActive(null)} />}
+        )}
       </div>
     </section>
   );

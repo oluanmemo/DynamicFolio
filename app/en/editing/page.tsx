@@ -4,7 +4,7 @@ import EditingPortfolio from "../../components/EditingPortfolio";
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://oluanmedrado.com";
 
 export const metadata: Metadata = {
-    title: "Luan Medrado | Video Editor and Audiovisual Producer",
+    title: { absolute: "Luan Medrado | Video Editor and Audiovisual Producer" },
     description: "Luan Medrado's Portfolio. Video editing, audiovisual production, motion and content for YouTube, brands and digital projects.",
     alternates: {
         canonical: `${BASE_URL}/en/editing`,

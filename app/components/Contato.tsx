@@ -191,6 +191,13 @@ export default function Contato() {
 
     const [status, setStatus] = useState<FormStatus>("idle");
     const [form, setForm] = useState({ name: "", email: "", projectType: "", message: "" });
+    useEffect(() => {
+        if (mode !== "editor") return;
+        const selectProject = () => setForm(current => current.projectType ? current :
+            { ...current, projectType: f.projectTypes[1] });
+        window.addEventListener("commercial-quote", selectProject);
+        return () => window.removeEventListener("commercial-quote", selectProject);
+    }, [mode, f]);
     const [fieldErrors, setFieldErrors] = useState({ name: "", email: "" });
     const [copied, setCopied] = useState(false);
     const [copiedMessage, setCopiedMessage] = useState(false);

@@ -1,6 +1,6 @@
 # Produção Comercial & Short-form
 
-A seção entra entre Cases e SelectedEdits em /editing e /en/editing. Ela só aparece quando há itens na seleção. As rotas continuam estáticas, com os metadados existentes. A implementação usa App Router do Next.js 16, React 19, CSS Modules, Lucide, LanguageContext, ScrollObserver e os estilos de SelectedEdits. O carrossel de imagens de Projects troca slides individuais. Os players anteriores são de YouTube e arquivos locais. A galeria precisa de rolagem contínua e de um único player do TikTok em um diálogo nativo.
+A seção entra logo após a abertura, antes de Cases em /editing e /en/editing. Ela só aparece quando há itens na seleção. As rotas continuam estáticas, com os metadados existentes. A implementação usa App Router do Next.js 16, React 19, CSS Modules, Lucide, LanguageContext, ScrollObserver e os estilos de SelectedEdits. O carrossel de imagens de Projects troca slides individuais. Os players anteriores são de YouTube e arquivos locais. A galeria precisa de rolagem contínua e de um único player do TikTok em um diálogo nativo.
 
 ## Coleta
 
@@ -40,7 +40,7 @@ Edite os registros em .commercial/catalog.json. Não altere id, author, provider
 | --- | --- |
 | curation | pending para revisar, approved para selecionar, hidden para retirar sem apagar |
 | permission | pending até confirmar, granted quando autorizado, denied quando recusado |
-| brand, title | Marca ou projeto e título. Marcas preenchidas aparecem no filtro |
+| brand, title | Marca ou projeto e título. O campo opcional titleEn fornece uma versão em inglês. Marcas preenchidas aparecem no filtro |
 | role | capture para captação, capture_editing para captação e edição, editing para edição, full para produção completa ou vazio |
 | featured | true para incluir em Melhores trabalhos e priorizar na ordem |
 | order | Número crescente dentro da prioridade, null para usar a data de importação |
@@ -71,5 +71,5 @@ Para incluir novas capas em lote, salve as imagens autorizadas com o ID de cada 
 - A [Display API](https://developers.tiktok.com/doc/tiktok-api-v2-video-list) lista publicações. A [consulta de reposts](https://developers.tiktok.com/doc/research-api-specs-query-user-reposted-videos) exige o escopo research.data.basic e acesso aprovado. O [histórico de compartilhamentos](https://developers.tiktok.com/doc/data-portability-data-types) não identifica de forma inequívoca a aba Republicados. Nenhuma sincronização foi agendada.
 - Neste ambiente, o navegador recebeu HTTP 403 no perfil. Não foi possível verificar o conteúdo da aba nem se copiar os cards dessa página preserva as URLs. A ferramenta foi testada com seleção HTML e texto controlados. O [oEmbed](https://developers.tiktok.com/doc/embed-videos) respondeu para o exemplo oficial, sem título ou capa. Esses dados são opcionais.
 - O [player oficial](https://developers.tiktok.com/doc/embed-player) só é montado ao abrir um card. Pode haver limites por domínio, bloqueios regionais ou remoção da publicação. O link original continua disponível. Não há cópia de vídeo ou coleta de credenciais.
-- Duas fileiras a partir de dois itens. Em acervos pequenos os cards se repetem visualmente no desktop para preencher o loop. Com um item há apenas um card. Ajuste rows em CommercialGallery.tsx para três fileiras. O acervo usa provider e id. Para outra fonte, adicione a normalização e o player desse provedor.
+- Até quatro vídeos aparecem em grade estática. De cinco a nove, a seleção ocupa uma fileira. A partir de dez, são duas fileiras. As cópias para o loop ficam ocultas em telas pequenas e com movimento reduzido.
 - Validação local em Chromium com exemplos da documentação fora do catálogo público e player simulado. Desktop 1440 × 1000, toque 390 × 844, movimento reduzido, pausa, loop, navegação por teclado, Escape, foco, seleção de IDs e erro do player. A reprodução real dos trabalhos depende de URLs verificadas.
