@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Play, X } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { selectedEdits, type SelectedEdit } from "../lib/selectedEdits";
@@ -88,6 +88,11 @@ function Edit({ project, active, onSelect }: {
 export default function SelectedEdits() {
   const { lang } = useLanguage();
   const [activeId, setActiveId] = useState<string | null>(null);
+  useEffect(() => {
+    const stop = () => setActiveId(null);
+    window.addEventListener("commercial-open", stop);
+    return () => window.removeEventListener("commercial-open", stop);
+  }, []);
   return (
     <section id="trabalhos" className={styles.section} aria-labelledby="selected-edits-title">
       <div className={styles.container}>

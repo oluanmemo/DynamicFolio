@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Importar republicações</title>
+  <style>
+    body {
+      background: #09080f;
+      color: #f5f4f0;
+      font: 17px/1.6 system-ui;
+      margin: 8vh auto;
+      padding: 1rem;
+      max-width: 700px;
+    }
+    textarea,
+    button {
+      background: #191428;
+      color: inherit;
+      border: 1px solid #77539c;
+      border-radius: 10px;
+      padding: 1rem;
+      font: inherit;
+    }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    li {
+      overflow-wrap: anywhere;
+    }
+    input {
+      accent-color: #a855f7;
+    }
+  </style>
+  <h1>Republicações de @luanshd7</h1>
+  <p>
+    Na aba Republicados, selecione apenas os cards desejados e copie. Cole aqui, role a aba para carregar
+    mais e repita. Se o navegador omitir os links, cole as URLs originais em texto. Revise a lista antes de
+    exportar.
+  </p>
+  <textarea aria-label="Colar seleção ou links" placeholder="Cole com Ctrl + V ou ⌘ + V"></textarea>
+  <p role="status">Processamento local. Nenhum envio de dados.</p>
+  <button disabled>Exportar JSON</button>
+  <ol></ol>
+  <script>
+    const links = new Map(),
+      button = document.querySelector("button");
+    const statusLine = document.querySelector("[role=status]");
+    const selected = () => [...document.querySelectorAll("input:checked")].map((el) => el.value);
+    function update() {
+      button.disabled = !selected().length;
+      button.textContent = "Exportar JSON (" + selected().length + ")";
+    }
+    document.querySelector("textarea").onpaste = (event) => {
+      event.preventDefault();
+      const data = event.clipboardData;
+      const template = document.createElement("template");
+      template.innerHTML = data.getData("text/html");
+      const candidates = [...template.content.querySelectorAll("a[href]")].map((a) =>
+        a.getAttribute("href"),
+      );
+      candidates.push(...(data.getData("text/plain").match(/https?:\/\/[^\s"<>]+/g) || []));
+      let added = 0;
+      for (const value of candidates) {
+        let url;
+        try {
+          url = new URL(value, "https://www.tiktok.com");
+        } catch {
+          continue;
+        }
+        const match = url.href.match(
+          /^https:\/\/(?:(?:www|m)\.)?tiktok\.com\/(@[a-zA-Z0-9_.]{1,24})\/video\/(\d{15,20})\/?(?:[?#]|$)/,
+        );
+        if (!match || links.has(match[2])) continue;
+        const canonical = "https://www.tiktok.com/" + match[1] + "/video/" + match[2];
+        links.set(match[2], canonical);
+        const item = document.createElement("li"),
+          label = document.createElement("label"),
+          box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = true;
+        box.value = canonical;
+        box.onchange = update;
+        label.append(box, " " + canonical);
+        item.append(label);
+        document.querySelector("ol").append(item);
+        added++;
+      }
+      statusLine.textContent = added + " novos links. " + links.size + " encontrados no total.";
+      update();
+    };
+    button.onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(selected(), null, 2)], { type: "application/json" }),
+      );
+      a.download = "reposts.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+  </script>
+</html>

@@ -56,3 +56,6 @@ next-env.d.ts
 .playwright-mcp/
 /.playwright-cli/
 /output/
+
+# Private commercial discovery and curation
+/.commercial/

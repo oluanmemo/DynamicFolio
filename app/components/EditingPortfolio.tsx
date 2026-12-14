@@ -3,6 +3,7 @@ import Navbar from "./Navbar";
 import Hero from "./Hero";
 import Cases from "./Cases";
 import SelectedEdits from "./SelectedEdits";
+import CommercialSection from "./CommercialSection";
 import Sobre from "./Sobre";
 import BehanceGrid from "./BehanceGrid";
 import Contato from "./Contato";
@@ -17,6 +18,7 @@ export default function EditingPortfolio() {
             <div className={styles.content}>
                 <Hero />
                 <Cases />
+                <CommercialSection />
                 <SelectedEdits />
                 <Sobre />
                 <div id="outros-trabalhos" style={{ padding: "0 0 6rem 0" }}>
