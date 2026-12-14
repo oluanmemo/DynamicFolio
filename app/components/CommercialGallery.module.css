@@ -12,11 +12,10 @@
 }
 .tools {
   justify-content: flex-start;
-  margin-top: -1rem;
+  margin-top: 1.1rem;
   flex-wrap: wrap;
 }
 .tools button,
-.tools select,
 .arrow,
 .viewer button {
   cursor: pointer;
@@ -26,8 +25,7 @@
   color: var(--white);
   min-height: 44px;
 }
-.tools button,
-.tools select {
+.tools button {
   padding: 0 1rem;
   max-width: 100%;
   font-size: 0.86rem;
@@ -222,7 +220,7 @@
 }
 .intro {
   max-width: 810px;
-  margin-bottom: 2.4rem;
+  margin-bottom: 1.6rem;
 }
 .kicker,
 .stats {
@@ -348,17 +346,9 @@
   .grid .card {
     width: min(calc((100% - 16px) / 2), 215px);
   }
-  .stats {
-    width: 100%;
-  }
-  .tools select,
   .tools button {
     font-size: 0.8rem;
     padding: 0 0.8rem;
-  }
-  .tools select {
-    flex: 1;
-    min-width: 0;
   }
   .card img + .overlay small {
     font-size: 0.68rem;
@@ -377,7 +367,6 @@
   .grid .card img + .overlay small {
     font-size: 0.66rem;
   }
-  .tools select,
   .tools button {
     padding: 0 0.6rem;
     font-size: 0.76rem;
@@ -389,5 +378,95 @@
   }
   .grid .card:only-child {
     width: min(100%, 226px);
+  }
+}
+.brands {
+  display: grid;
+  grid-template-columns: 0.66fr repeat(5, minmax(0, 1fr));
+  border-block: 1px solid #ffffff20;
+  padding-block: 8px;
+  gap: 4px;
+}
+.brands button {
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  opacity: 0.76;
+  cursor: pointer;
+  min-height: 64px;
+  position: relative;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font:
+    600 0.95rem var(--font-dm-sans),
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.brands button:hover,
+.brands button:focus-visible {
+  opacity: 1;
+  background: #14131a;
+}
+.brands button[aria-pressed="true"] {
+  opacity: 1;
+  background: #191025;
+  border-color: #b676ff80;
+  color: #e9d5ff;
+}
+.brands button:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: -2px;
+}
+.brandMark {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 100%;
+  overflow: hidden;
+}
+.brandMark img {
+  position: absolute;
+  width: 69%;
+  max-width: 113px;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.brandMark[data-brand="Vinko"],
+.brandMark[data-brand="MollyCook"] {
+  mix-blend-mode: screen;
+  position: relative;
+}
+.brandMark[data-brand="Vinko"] img {
+  width: 97%;
+  max-width: 134px;
+  height: auto;
+  filter: grayscale(1) invert(1) contrast(1.5) brightness(2.4);
+}
+.brandMark[data-brand="MollyCook"] img {
+  width: 94%;
+  max-width: 154px;
+  height: auto;
+  filter: invert(1) grayscale(1);
+}
+.brandMark[data-brand="70mai"] img {
+  max-width: 94px;
+  width: 61%;
+}
+@media (max-width: 800px) {
+  .brands {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .brands button {
+    min-height: 48px;
+    font-size: 0.82rem;
+  }
+  .brandMark {
+    height: 40px;
+  }
+  .stats {
+    margin-right: auto;
+    font-size: 0.72rem;
   }
 }

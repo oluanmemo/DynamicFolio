@@ -9,6 +9,32 @@ import { trackEvent } from "../lib/analytics";
 import base from "./SelectedEdits.module.css";
 import styles from "./CommercialGallery.module.css";
 
+const brandLogos = new Map([
+  ["Vinko", "vinko.jpg"],
+  ["MollyCook", "mollycook.webp"],
+  ["DDPAI", "ddpai.svg"],
+  ["AKASO", "akaso.png"],
+  ["70mai", "70mai.svg"],
+]);
+
+function BrandMark({ brand }: { brand: string }) {
+  const [failed, setFailed] = useState(false);
+  const file = brandLogos.get(brand);
+  if (!file || failed) return <span>{brand}</span>;
+  return (
+    <span className={styles.brandMark} data-brand={brand}>
+      <Image
+        src={`/brands/${file}`}
+        alt=""
+        width={140}
+        height={48}
+        unoptimized
+        onError={() => setFailed(true)}
+      />
+    </span>
+  );
+}
+
 function workTitle(work: Work, pt: boolean) {
   return (!pt && work.titleEn) || work.title || work.brand || work.author;
 }
@@ -331,6 +357,11 @@ export default function CommercialGallery({ works, preview }: { works: Work[]; p
   const [active, setActive] = useState<Work | null>(null);
   const [paused, setPaused] = useState(false);
   const [filter, setFilter] = useState("");
+  function choose(value: string) {
+    const next = value === filter ? "" : value;
+    setFilter(next);
+    trackEvent("commercial_filter", { filter: next || "all" });
+  }
   const brands = [...new Set(works.map((w) => w.brand).filter(Boolean))];
   const visible = works.filter((w) => !filter || (filter === "*" ? w.featured : w.brand === filter));
   const count = visible.length < 10 ? 1 : 2;
@@ -363,40 +394,36 @@ export default function CommercialGallery({ works, preview }: { works: Work[]; p
               : "I filmed and edited these social videos for brands represented by SHD."}
           </p>
         </header>
+        {brands.length > 0 && (
+          <div
+            role="group"
+            aria-label={pt ? "Filtrar por marca" : "Filter by brand"}
+            className={styles.brands}
+          >
+            <button aria-pressed={!filter} onClick={() => choose("")}>
+              {pt ? "Todos" : "All"}
+            </button>
+            {brands.map((brand) => (
+              <button
+                key={brand}
+                aria-label={brand}
+                aria-pressed={filter === brand}
+                onClick={() => choose(brand)}
+              >
+                <BrandMark brand={brand} />
+              </button>
+            ))}
+          </div>
+        )}
         <div className={styles.tools}>
           <span role="status" className={styles.stats}>
             {visible.length}{" "}
             {pt ? (visible.length === 1 ? "vídeo" : "vídeos") : visible.length === 1 ? "video" : "videos"}
+            {filter && filter !== "*" && ` · ${filter}`}
             {!filter && brands.length > 0 && ` · ${brands.length} ${pt ? "marcas" : "brands"}`}
           </span>
-          {(brands.length > 0 || works.some((w) => w.featured)) && (
-            <select
-              aria-label={pt ? "Filtrar trabalhos" : "Filter work"}
-              value={filter}
-              onChange={(e) => {
-                setFilter(e.target.value);
-                trackEvent("commercial_filter", { filter: e.target.value || "all" });
-              }}
-            >
-              <option value="">{pt ? "Todos os trabalhos" : "All work"}</option>
-              {works.some((w) => w.featured) && (
-                <option value="*">{pt ? "Melhores trabalhos" : "Best work"}</option>
-              )}
-              {brands.map((brand) => (
-                <option key={brand}>{brand}</option>
-              ))}
-            </select>
-          )}
           {works.some((w) => w.featured) && (
-            <button
-              className={styles.highlight}
-              aria-pressed={filter === "*"}
-              onClick={() => {
-                const next = filter === "*" ? "" : "*";
-                setFilter(next);
-                trackEvent("commercial_filter", { filter: next || "all" });
-              }}
-            >
+            <button className={styles.highlight} aria-pressed={filter === "*"} onClick={() => choose("*")}>
               <Star size={15} />
               {pt ? "Destaques" : "Highlights"}
             </button>
