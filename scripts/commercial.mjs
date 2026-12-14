@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { original, selectWorks, validate } from "../app/lib/commercial.ts";
@@ -79,6 +79,14 @@ async function main([action, input, ...flags]) {
   validate(entries);
   if (action === "select") {
     const works = selectWorks(entries);
+    const covers = new Set(await readdir("public/commercial").catch((error) => {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    }));
+    for (const work of works) {
+      const file = work.id + ".webp";
+      if (!work.cover && covers.has(file)) work.cover = "/commercial/" + file;
+    }
     const previous = JSON.parse(await readFile(publicPath, "utf8"));
     if (previous.some((w) => !entries.some((e) => e.id === w.id)))
       throw Error("O catálogo local está incompleto. Restaure seu backup antes de selecionar.");

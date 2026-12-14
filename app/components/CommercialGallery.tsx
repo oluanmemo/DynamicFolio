@@ -43,7 +43,8 @@ function Card({
       </span>
       {work.cover && !failed && (
         <Image
-          fill
+          width={480}
+          height={640}
           loading="lazy"
           unoptimized
           src={work.cover}

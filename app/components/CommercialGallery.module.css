@@ -69,8 +69,33 @@
 .card:nth-child(3n) {
   background: radial-gradient(ellipse at 30% 10%, #47377d, transparent 80%), #150d20;
 }
+/* TikTok supplies 3:4 posters. The remaining quarter of the 9:16 card holds credits. */
 .card img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 75%;
   object-fit: cover;
+}
+.card img + .overlay {
+  background: linear-gradient(transparent 74.9%, #161221 75%, var(--bg2));
+  padding: clamp(10px, 1vw, 14px);
+  padding-bottom: calc(22.22% - 1.25rem);
+}
+.card img + .overlay .mark {
+  margin-left: auto;
+}
+.card img + .overlay .star {
+  left: 1rem;
+  right: auto;
+}
+.card img + .overlay strong {
+  line-height: 1.2;
+  -webkit-line-clamp: 1;
+}
+.card img + .overlay small {
+  margin-top: 0.2rem;
+  font-size: clamp(0.625rem, 1vw, 0.72rem);
 }
 .art {
   position: absolute;

@@ -60,6 +60,12 @@ npm run build
 
 Apenas approved **e** granted entram em catalog/commercial.json. Revise o diff e as capas autorizadas. O comando não publica o site. A atualização vai ao ar no próximo deploy autorizado pelo fluxo habitual. Se o arquivo privado estiver incompleto, restaure o backup. Para retirar um item, use hidden e regenere a seleção. Remova também eventuais capas públicas que perderam autorização.
 
+## Capas
+
+As 24 capas autorizadas da seleção SHD foram obtidas nas publicações individuais e salvas como imagens WebP em `public/commercial/<id>.webp`. A URL de origem no CDN do TikTok expira. Evite usar essa URL diretamente como capa. Os arquivos de vídeo continuam exclusivamente no TikTok.
+
+Para incluir novas capas em lote, salve as imagens autorizadas com o ID de cada vídeo como nome de arquivo nessa pasta. Use proporção 3:4, preferencialmente 480 × 640. Ao executar `npm run commercial -- select`, o seletor associa os arquivos WebP presentes aos registros aprovados e autorizados sem capa manual. Revise as imagens antes de enviá-las ao Git, pois tudo em public é acessível diretamente. Remova arquivos de itens desativados se a autorização tiver sido revogada.
+
 ## Funcionamento e limites
 
 - A [Display API](https://developers.tiktok.com/doc/tiktok-api-v2-video-list) lista publicações. A [consulta de reposts](https://developers.tiktok.com/doc/research-api-specs-query-user-reposted-videos) exige o escopo research.data.basic e acesso aprovado. O [histórico de compartilhamentos](https://developers.tiktok.com/doc/data-portability-data-types) não identifica de forma inequívoca a aba Republicados. Nenhuma sincronização foi agendada.
