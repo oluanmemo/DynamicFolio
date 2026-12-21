@@ -310,90 +310,90 @@
     "id": "7719157388049222933",
     "url": "https://www.tiktok.com/@mollycook.brasil/video/7719157388049222933",
     "author": "@mollycook.brasil",
-    "title": "Vídeo de produto",
-    "cover": "",
+    "title": "Luna Branca · Especial de Natal",
+    "cover": "/commercial/7719157388049222933.webp",
     "brand": "MollyCook",
     "role": "",
     "featured": false,
     "order": 25,
-    "titleEn": "Product video"
+    "titleEn": "Luna Branca · Christmas special"
   },
   {
     "provider": "tiktok",
     "id": "7718060696725916935",
     "url": "https://www.tiktok.com/@ddpai.brasil/video/7718060696725916935",
     "author": "@ddpai.brasil",
-    "title": "Vídeo de produto 1",
-    "cover": "",
+    "title": "Z90 Master 4G · Viagens de fim de ano",
+    "cover": "/commercial/7718060696725916935.webp",
     "brand": "DDPAI",
     "role": "",
     "featured": false,
     "order": 26,
-    "titleEn": "Product video 1"
+    "titleEn": "Z90 Master 4G · Holiday road trips"
   },
   {
     "provider": "tiktok",
     "id": "7716948302608026886",
     "url": "https://www.tiktok.com/@ddpai.brasil/video/7716948302608026886",
     "author": "@ddpai.brasil",
-    "title": "Vídeo de produto 2",
-    "cover": "",
+    "title": "Z90 Master · Proteção em três ângulos",
+    "cover": "/commercial/7716948302608026886.webp",
     "brand": "DDPAI",
     "role": "",
     "featured": false,
     "order": 27,
-    "titleEn": "Product video 2"
+    "titleEn": "Z90 Master · Three-angle protection"
   },
   {
     "provider": "tiktok",
     "id": "7716652241918151944",
     "url": "https://www.tiktok.com/@ddpai.brasil/video/7716652241918151944",
     "author": "@ddpai.brasil",
-    "title": "Vídeo de produto 3",
-    "cover": "",
+    "title": "Z90 Master · Sony STARVIS 2",
+    "cover": "/commercial/7716652241918151944.webp",
     "brand": "DDPAI",
     "role": "",
     "featured": false,
     "order": 28,
-    "titleEn": "Product video 3"
+    "titleEn": "Z90 Master · Sony STARVIS 2"
   },
   {
     "provider": "tiktok",
     "id": "7719163664196062485",
     "url": "https://www.tiktok.com/@70mai.brasil/video/7719163664196062485",
     "author": "@70mai.brasil",
-    "title": "Vídeo de produto 1",
-    "cover": "",
+    "title": "A810S-2 · Instalação passo a passo",
+    "cover": "/commercial/7719163664196062485.webp",
     "brand": "70mai",
     "role": "",
     "featured": false,
     "order": 29,
-    "titleEn": "Product video 1"
+    "titleEn": "A810S-2 · Step-by-step installation"
   },
   {
     "provider": "tiktok",
     "id": "7719159046321851669",
     "url": "https://www.tiktok.com/@70mai.brasil/video/7719159046321851669",
     "author": "@70mai.brasil",
-    "title": "Vídeo de produto 2",
-    "cover": "",
+    "title": "A810S · Instalação passo a passo",
+    "cover": "/commercial/7719159046321851669.webp",
     "brand": "70mai",
     "role": "",
     "featured": false,
     "order": 30,
-    "titleEn": "Product video 2"
+    "titleEn": "A810S · Step-by-step installation"
   },
   {
     "provider": "tiktok",
     "id": "7719156373111508276",
     "url": "https://www.tiktok.com/@70mai.brasil/video/7719156373111508276",
     "author": "@70mai.brasil",
-    "title": "Vídeo de produto 3",
-    "cover": "",
+    "title": "A200 · Full HD e visão noturna",
+    "cover": "/commercial/7719156373111508276.webp",
     "brand": "70mai",
     "role": "",
     "featured": false,
     "order": 31,
-    "titleEn": "Product video 3"
+    "titleEn": "A200 · Full HD and night vision"
   }
 ]
