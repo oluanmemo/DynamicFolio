@@ -285,14 +285,14 @@ export default function Cases() {
               />
             </div>
             <div className={styles.vanLifeViewsLabel}>
-              {lang === 'pt' ? 'Destaque de Performance Orgânica' : 'Organic Performance Highlight'}
+              {lang === 'pt' ? 'Vídeo mais visto' : 'Most-viewed video'}
             </div>
-            <CountUp className={styles.vanLifeViewsBig} target={45} suffix="K+" />
+            <CountUp className={styles.vanLifeViewsBig} target={86} suffix={lang === 'pt' ? ' mil' : 'K'} />
             <div className={styles.vanLifeViewsLabel}>
               {lang === 'pt' ? 'Visualizações em um único vídeo long-form' : 'Views on a single long-form video'}
             </div>
             <a
-              href="https://www.youtube.com/@VanLifeInsider"
+              href="https://www.youtube.com/@VanLifeInsider/videos"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.ytButton}
@@ -319,11 +319,9 @@ export default function Cases() {
           <div className={styles.metrics}>
             <span>{lang === 'pt' ? '22 vídeos long-form' : '22 long-form videos'}</span>
             <span className={styles.separator}>|</span>
-            <span>71K+ views totais</span>
+            <span>{lang === 'pt' ? 'Cerca de 124 mil visualizações nos 22 vídeos' : 'About 124K views across the 22 videos'}</span>
             <span className={styles.separator}>|</span>
-            <span>580+ inscritos</span>
-            <span className={styles.separator}>|</span>
-            <span>{lang === 'pt' ? '45K no maior vídeo' : '45K on top video'}</span>
+            <span>{lang === 'pt' ? '812 inscritos' : '812 subscribers'}</span>
           </div>
 
           <div className={styles.note}>
