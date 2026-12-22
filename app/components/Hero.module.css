@@ -156,3 +156,62 @@
   .editingHero :global(.hero-actions) { flex-direction: column; }
   .editingHero :global(.scroll-indicator) { display: none !important; }
 }
+
+.heroBrands {
+  width: min(100%, 530px);
+  margin-top: 1.5rem;
+  border-block: 1px solid #ffffff20;
+}
+.heroBrands ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 0;
+}
+.heroBrands a {
+  display: grid;
+  min-height: 46px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.heroBrands a:hover, .heroBrands a:focus-visible {
+  background: #211632;
+}
+.heroBrands a:focus-visible {
+  outline: 2px solid #d8b4fe;
+  outline-offset: -2px;
+}
+.heroBrands a span {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 40px;
+  place-items: center;
+  overflow: hidden;
+}
+.heroBrands img {
+  position: absolute;
+  width: 78%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.heroBrands [data-brand="Vinko"],
+.heroBrands [data-brand="MollyCook"] {
+  mix-blend-mode: screen;
+}
+.heroBrands [data-brand="Vinko"] img {
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) invert(1) contrast(1.5) brightness(2.4);
+}
+.heroBrands [data-brand="MollyCook"] img {
+  width: 100%;
+  height: auto;
+  filter: invert(1) grayscale(1);
+}
+@media (max-width: 420px) {
+  .heroBrands { margin-top: 1rem; }
+  .heroBrands ul { gap: 2px; }
+}
