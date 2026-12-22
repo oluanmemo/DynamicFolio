@@ -8,16 +8,7 @@ import styles from "./Hero.module.css";
 import { useLanguage } from "../context/LanguageContext";
 import { useMode } from "../context/ModeContext";
 import { trackEvent } from "../lib/analytics";
-import ProofBand from "./ProofBand";
 import PopTypeCard from "./pop-type/card";
-
-const commercialBrands = [
-    { name: "Vinko", logo: "/brands/vinko.jpg", href: "https://www.tiktok.com/@vinko.brasil", social: true },
-    { name: "MollyCook", logo: "/brands/mollycook.webp", href: "https://mollycook.com.br/" },
-    { name: "DDPAI", logo: "/brands/ddpai.svg", href: "https://www.ddpai.com/" },
-    { name: "AKASO", logo: "/brands/akaso.png", href: "https://www.akasotech.com/" },
-    { name: "70mai", logo: "/brands/70mai.svg", href: "https://www.70mai.com/" },
-];
 
 const content = {
     pt: {
@@ -158,8 +149,6 @@ export default function Hero({ overrides, hasCommercial }: HeroProps) {
                 <span key={`desc-${mode}`} className="mode-fade hero-desc-text" id="heroDesc">{desc}</span>
             </p>
 
-            {mode === "editor" && <ProofBand />}
-
             <div className="hero-actions">
                 {mode === "editor" && (
                     <div className={styles.shortcuts}>
@@ -282,31 +271,10 @@ export default function Hero({ overrides, hasCommercial }: HeroProps) {
                 </div>
             </div>
 
-            {mode === "editor" && hasCommercial && (
-                <div className={styles.heroBrands} role="group" aria-label={lang === "pt" ? "Marcas representadas pela SHD" : "Brands represented by SHD"}>
-                    <ul>
-                        {commercialBrands.map(({ name, logo, href, social }) => {
-                            const destination = social ? "TikTok" : lang === "pt" ? "site oficial" : "official website";
-                            const label = lang === "pt"
-                                ? `${name} · ${destination} (abre em nova aba)`
-                                : `${name} · ${destination} (opens in a new tab)`;
-                            return (
-                                <li key={name}>
-                                    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
-                                        <span data-brand={name}>
-                                            <Image src={logo} alt="" width={120} height={44} unoptimized />
-                                        </span>
-                                    </a>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            )}
             </div>
 
             <div className="scroll-indicator">
-                <span>{scrollLabel}</span>
+                {mode !== "editor" && <span>{scrollLabel}</span>}
                 {mode === "editor" ? (
                     <span className={styles.scrollArrow} aria-hidden="true"><ArrowDown size={28} strokeWidth={1.8} /></span>
                 ) : <div className="scroll-line"></div>}

@@ -9,6 +9,14 @@ import { trackEvent } from "../lib/analytics";
 import base from "./SelectedEdits.module.css";
 import styles from "./CommercialGallery.module.css";
 
+const commercialBrands = [
+    { name: "Vinko", logo: "/brands/vinko.jpg", href: "https://www.tiktok.com/@vinko.brasil", social: true },
+    { name: "MollyCook", logo: "/brands/mollycook.webp", href: "https://mollycook.com.br/" },
+    { name: "DDPAI", logo: "/brands/ddpai.svg", href: "https://www.ddpai.com/" },
+    { name: "AKASO", logo: "/brands/akaso.png", href: "https://www.akasotech.com/" },
+    { name: "70mai", logo: "/brands/70mai.svg", href: "https://www.70mai.com/" },
+];
+
 function workTitle(work: Work, pt: boolean) {
   return (!pt && work.titleEn) || work.title || work.brand || work.author;
 }
@@ -233,6 +241,25 @@ export default function CommercialGallery({ works, preview }: { works: Work[]; p
               ? "Captação e edição de vídeos de produto para as redes sociais das marcas representadas pela SHD."
               : "I filmed and edited these social videos for brands represented by SHD."}
           </p>
+          <div className={styles.brandLinks} role="group" aria-label={pt ? "Marcas representadas pela SHD" : "Brands represented by SHD"}>
+            <ul>
+              {commercialBrands.map(({ name, logo, href, social }) => {
+                const destination = social ? "TikTok" : pt ? "site oficial" : "official website";
+                const label = pt
+                  ? `${name} · ${destination} (abre em nova aba)`
+                  : `${name} · ${destination} (opens in a new tab)`;
+                return (
+                  <li key={name}>
+                    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                      <span data-brand={name}>
+                        <Image src={logo} alt="" width={120} height={44} unoptimized />
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </header>
         <div id="commercial-catalog">
           {expanded && (

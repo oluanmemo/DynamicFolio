@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Youtube, CalendarDays, Eye } from 'lucide-react';
+import { Youtube, Film, Headphones } from 'lucide-react';
 import CountUp from './CountUp';
 import { useLanguage } from '../context/LanguageContext';
 import { useMode } from '../context/ModeContext';
@@ -15,8 +15,6 @@ interface InternationalChannel {
   logo: string;
   niche: string;
   nicheEn: string;
-  subs: string;
-  subsEn: string;
   stat: string;
   statEn: string;
   roleTag: string;
@@ -29,12 +27,10 @@ const internationalChannels: InternationalChannel[] = [
     id: "truesailing",
     name: "True Sailing Life",
     logo: "/True Sailing Life.jpg",
-    niche: "15K inscritos · Canal internacional",
-    nicheEn: "15K subscribers · International channel",
-    subs: "~80% dos uploads editados",
-    subsEn: "~80% of uploads edited",
-    stat: "Edição recorrente de montagem e ritmo",
-    statEn: "Recurring assembly & pacing edit",
+    niche: "Canal de vela",
+    nicheEn: "Sailing channel",
+    stat: "Montagem e ritmo",
+    statEn: "Assembly and pacing",
     roleTag: "Edição recorrente",
     roleTagEn: "Recurring editor",
     href: "https://www.youtube.com/@TrueSailingLife",
@@ -45,10 +41,8 @@ const internationalChannels: InternationalChannel[] = [
     logo: "/Switch Game List.jpg",
     niche: "Canais multi-idioma · EN / ES / FR",
     nicheEn: "Multi-language channels · EN / ES / FR",
-    subs: "Gaming · Long-form",
-    subsEn: "Gaming · Long-form",
-    stat: "Edição contínua multi-canal",
-    statEn: "Ongoing multi-channel editing",
+    stat: "Edição long-form em inglês, espanhol e francês",
+    statEn: "Long-form editing in English, Spanish and French",
     roleTag: "Edição recorrente",
     roleTagEn: "Recurring editor",
     href: "https://www.youtube.com/@SwitchGameList",
@@ -57,12 +51,10 @@ const internationalChannels: InternationalChannel[] = [
     id: "ukmotorhome",
     name: "UK Motorhome Guide",
     logo: "/UKMotorhomeGuide.jpg",
-    niche: "Reino Unido · 11 vídeos publicados",
-    nicheEn: "UK · 11 published videos",
-    subs: "Maioria dos 11 vídeos editada",
-    subsEn: "Majority of 11 videos edited",
-    stat: "Long-form internacional",
-    statEn: "International long-form",
+    niche: "Motorhomes no Reino Unido",
+    nicheEn: "UK motorhomes",
+    stat: "Montagem de vídeos long-form",
+    statEn: "Long-form editing",
     roleTag: "Edição recorrente",
     roleTagEn: "Recurring editor",
     href: "https://www.youtube.com/@UKMotorhomeGuide",
@@ -73,8 +65,6 @@ const internationalChannels: InternationalChannel[] = [
     logo: "/RoadLifeGuide.jpg",
     niche: "Operação internacional de conteúdo",
     nicheEn: "International content operation",
-    subs: "Long-form internacional",
-    subsEn: "International long-form",
     stat: "Edição recorrente e montagem",
     statEn: "Recurring editing & assembly",
     roleTag: "Edição recorrente",
@@ -87,10 +77,8 @@ const internationalChannels: InternationalChannel[] = [
     logo: "/Money Cultures.jpg",
     niche: "Finanças & Conteúdo dark",
     nicheEn: "Finance & Dark content",
-    subs: "Cortes dinâmicos e retenção",
-    subsEn: "Dynamic cuts & retention",
-    stat: "Edição recorrente",
-    statEn: "Recurring editing",
+    stat: "Cortes dinâmicos e ritmo",
+    statEn: "Dynamic cuts and pacing",
     roleTag: "Edição recorrente",
     roleTagEn: "Recurring editor",
     href: "https://www.youtube.com/@MoneyCultures",
@@ -101,10 +89,8 @@ const internationalChannels: InternationalChannel[] = [
     logo: "/Global Travel List.jpg",
     niche: "Listas de viagem / Top 10",
     nicheEn: "Travel lists / Top 10",
-    subs: "Pesquisa de assets e acabamento",
-    subsEn: "Asset research & polish",
-    stat: "Edição recorrente",
-    statEn: "Recurring editing",
+    stat: "Pesquisa visual e acabamento",
+    statEn: "Visual research and finishing",
     roleTag: "Edição recorrente",
     roleTagEn: "Recurring editor",
     href: "https://www.youtube.com/@GlobalTravelList",
@@ -137,15 +123,15 @@ export default function Cases() {
               {/* 2x2 Metric Grid */}
               <div className={styles.proofGrid}>
                 <div data-editing-reveal className={styles.proofMiniCard}>
-                  <span className={styles.proofMiniVal}><Youtube size={19} aria-hidden="true" />6+ canais</span>
+                  <span className={styles.proofMiniVal}><Youtube size={19} aria-hidden="true" />YouTube</span>
                   <span className={styles.proofMiniDesc}>
-                    {lang === 'pt' ? 'Canais atendidos' : 'Client channels'}
+                    {lang === 'pt' ? 'Edição para canais' : 'Channel editing'}
                   </span>
                 </div>
                 <div data-editing-reveal className={styles.proofMiniCard}>
-                  <span className={styles.proofMiniVal}><CalendarDays size={19} aria-hidden="true" />~6 vídeos/sem</span>
+                  <span className={styles.proofMiniVal}><Film size={19} aria-hidden="true" />Long-form</span>
                   <span className={styles.proofMiniDesc}>
-                    {lang === 'pt' ? 'Fluxo recorrente' : 'Recurring pipeline'}
+                    {lang === 'pt' ? 'Montagem e ritmo' : 'Assembly and pacing'}
                   </span>
                 </div>
                 <div data-editing-reveal className={styles.proofMiniCard}>
@@ -159,9 +145,9 @@ export default function Cases() {
                   </span>
                 </div>
                 <div data-editing-reveal className={styles.proofMiniCard}>
-                  <span className={styles.proofMiniVal}><Eye size={19} aria-hidden="true" />200K+ views</span>
+                  <span className={styles.proofMiniVal}><Headphones size={19} aria-hidden="true" />Sound design</span>
                   <span className={styles.proofMiniDesc}>
-                    {lang === 'pt' ? 'Em vídeos editados' : 'On edited videos'}
+                    {lang === 'pt' ? 'Trilha e efeitos' : 'Music and effects'}
                   </span>
                 </div>
               </div>
@@ -214,9 +200,6 @@ export default function Cases() {
 
                 <div className={styles.channelActiveStats}>
                   <span className={styles.channelStatTag}>
-                    {lang === 'en' ? activeChannel.subsEn : activeChannel.subs}
-                  </span>
-                  <span className={styles.channelStatTag}>
                     {lang === 'en' ? activeChannel.statEn : activeChannel.stat}
                   </span>
                   <span className={styles.channelRoleTag}>
@@ -236,7 +219,7 @@ export default function Cases() {
                     className={`${styles.channelThumbBtn} ${idx === activeChannelIdx ? styles.channelThumbActive : ''}`}
                     onClick={() => setActiveChannelIdx(idx)}
                     onMouseEnter={() => setActiveChannelIdx(idx)}
-                    aria-label={`Ver detalhes de ${channel.name}`}
+                    aria-label={lang === 'pt' ? `Ver detalhes de ${channel.name}` : `View details for ${channel.name}`}
                     aria-pressed={idx === activeChannelIdx}
                   >
                     <Image 
@@ -266,12 +249,6 @@ export default function Cases() {
             ))}
           </div>
 
-          <p className={styles.workflow}>
-            <strong>{lang === 'pt' ? 'Workflow:' : 'Workflow:'}</strong>{' '}
-            {lang === 'pt'
-              ? 'recebimento de roteiro + voice-over \u2192 seleção e pesquisa visual \u2192 montagem \u2192 B-roll/inserts \u2192 trilha e sound design \u2192 revisão \u2192 exportação e entrega com timestamps.'
-              : 'incoming script + voice-over \u2192 visual research & selection \u2192 assembly \u2192 B-roll/inserts \u2192 score and sound design \u2192 review \u2192 export and timestamped delivery.'}
-          </p>
 
         </article>
 
