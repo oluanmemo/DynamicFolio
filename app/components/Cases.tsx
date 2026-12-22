@@ -292,7 +292,7 @@ export default function Cases() {
               {lang === 'pt' ? 'Visualizações em um único vídeo long-form' : 'Views on a single long-form video'}
             </div>
             <a
-              href="https://www.youtube.com/@VanLifeInsider/videos"
+              href="https://www.youtube.com/watch?v=pTi4dC8y0oo"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.ytButton}
